@@ -1,6 +1,11 @@
 name: Fetch Upstream Tags
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Specific tag to fetch (leave blank for latest)'
+        required: false
+        type: string
 permissions:
   contents: write
 jobs:
@@ -13,4 +18,9 @@ jobs:
       - run: |
           git remote add upstream https://github.com/rustdesk/rustdesk.git
           git fetch upstream --tags
-          git push origin --tags
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(git tag --sort=-v:refname | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+          fi
+          echo "Pushing tag: $TAG"
+          git push origin "refs/tags/$TAG"
