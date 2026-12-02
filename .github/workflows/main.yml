@@ -1,0 +1,16 @@
+name: Fetch Upstream Tags
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch-tags:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git remote add upstream https://github.com/rustdesk/rustdesk.git
+          git fetch upstream --tags
+          git push origin --tags
